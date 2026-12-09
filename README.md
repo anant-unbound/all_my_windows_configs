@@ -10,7 +10,7 @@ Open PowerShell on the new PC (`git` and `winget` required; run `winget install 
 
 ```powershell
 # 1. Clone this repository
-git clone https://github.com/AnantTux/all_my_windows_configs.git "$env:OneDrive\Desktop\my-config-backup"
+git clone https://github.com/anant-unbound/all_my_windows_configs.git "$env:OneDrive\Desktop\my-config-backup"
 cd "$env:OneDrive\Desktop\my-config-backup"
 
 # 2. Install all apps, CLI tools, Nerd Font, Beetroot, WinXCorners, and VS Code extensions
