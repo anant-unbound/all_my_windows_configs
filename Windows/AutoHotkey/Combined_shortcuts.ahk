@@ -57,6 +57,12 @@ MButton::Send("^+v")
 #HotIf
 MButton::Send("^v")
 
+; Block bare Tab / Shift+Tab in Readest so WebView2 focus doesn't jump to chapter edges
+#HotIf WinActive("ahk_exe readest.exe")
+Tab::return
++Tab::return
+#HotIf
+
 
 ; ============================================================
 ; SWITCH TO A VIRTUAL DESKTOP

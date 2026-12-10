@@ -47,7 +47,7 @@ Whenever modifying, updating covers, re-indexing tables of contents (TOC), organ
         - `DawnGraphiteCache`
         - `DawnWebGPUCache`
      7. Release/delete `%LOCALAPPDATA%\com.bilingify.readest\EBWebView\lockfile` if present.
-     8. Relaunch `Readest.exe` (`C:\Program Files\Readest\Readest.exe`) with working directory set to `C:\Program Files\Readest` to prevent error `0xc0000142`.
+     8. Relaunch `readest.exe` (`%LOCALAPPDATA%\Programs\Readest\readest.exe`, fallback `C:\Program Files\Readest\Readest.exe`) with working directory set to its install directory to prevent error `0xc0000142`.
      9. **Preserve User Data**: Strictly preserve all user reading progress (`progress: [current, total]`), bookmarks, and finished statuses in `library.json`. Never reset `current` if `> 1`.
      10. **Ghost Duplicate Purge**: Ensure `library.json` has zero ghost duplicates (entries missing `filePath` or pointing to nonexistent roaming directories). Before removing any legacy entries, merge any furthest reading progress into the active physical file entry.
 
@@ -326,7 +326,7 @@ Whenever books are added or organized:
     - **Proprietary Font Override Neutralization**:
       - In CSS stylesheets and `<style>` blocks, neutralize proprietary desktop font locks (`font-family: "Garamond"`, `font-family: "Times New Roman"`, etc.) on body/html/paragraph/div classes by setting `font-family: inherit;`.
     - **Mandatory Shields**:
-      - Strictly preserve `@font-face` definitions, monospace code blocks (`pre`, `code`, `kbd`, `samp`), and cover styling so user font selections in Readest (Bookerly, Literata, Atkinson Hyperlegible, OpenDyslexic) render cleanly without publisher overrides.
+      - Strictly preserve `@font-face` definitions, monospace code blocks (`pre`, `code`, `kbd`, `samp`), `.monospace`/`.mono`/`.listing`, `.dropcap`/`.drop-cap`, `cover.xhtml`, `titlepage`, callouts, and cover styling so user font selections in Readest (Bookerly, Literata, Atkinson Hyperlegible, OpenDyslexic) render cleanly without publisher overrides.
 
 ---
 
@@ -336,8 +336,14 @@ Whenever books are added or organized:
     - **Empty ShellEx Value Failure Mode**:
       - If Windows updates or external software clears the default value under `ShellEx\{e357fccd-a995-4576-b01f-234630154e96}`, Explorer fails to find the thumbnail provider and falls back to generic open-book square icons (while previously cached books falsely appear to still work).
     - **Automated Self-Healing Registration**:
-      - Ensure `HKCU\Software\Classes\<ext>\ShellEx\{e357fccd-a995-4576-b01f-234630154e96}` is set to `{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}` across `.epub`, `.mobi`, `.azw3`, `.azw`, and `.fb2`.
+      - Ensure `HKCU\Software\Classes\<ext>\ShellEx\{e357fccd-a995-4576-b01f-234630154e96}` is set to `{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}` across `.epub`, `.mobi`, `.azw3`, `.azw`, and `.fb2`, AND register `HKCU\Software\Classes\CLSID\{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}\InprocServer32` pointing to `readest_thumbnail.dll` (`%LOCALAPPDATA%\Programs\Readest\readest_thumbnail.dll`, fallback `C:\Program Files\Readest\`) with `ThreadingModel=Apartment`.
       - Broadcast `SHCNE_ASSOCCHANGED` (`0x08000000`) so File Explorer refreshes its shell image factories without requiring system reboot.
+
+---
+
+22. **UTF-8 / Latin-1 / Windows-1252 Mojibake Repair (`POLICY ENC-01`)**:
+    - Routed through Stage 1 (`23_utf8_mojibake_repair.py` + `epub_core.fix_mojibake_text`) before cover/text stages.
+    - Repairs both UTF-8-as-Latin-1 and UTF-8-as-`cp1252` (`â€”`, `â€œ`, etc.) while preserving legitimate accented letters and smart quotes (`"Café’”"`), creates `<book>_originals/` backup + changelog, and writes `ENC-01` OPF idempotency stamp.
 
 ---
 
@@ -385,23 +391,24 @@ Whenever the user places new books into `__AI_Playground__` or invokes intake (e
 ### Phase 2 — Complete Profile-Gated Pipeline & Organization (Only After User Affirmative)
 Once the user confirms the covers:
 1. **Per-Book Graduation (`graduate_ai_playground_books.py`)**:
-   - Process books **one by one** (`--dry-run` first, then apply) via [`graduate_ai_playground_books.py`](file:///C:/Users/kaura/Downloads/E-Book%20Collection/__Scripts__/graduate_ai_playground_books.py) / [`__Scripts__\pipeline_master.py`](file:///C:/Users/kaura/Downloads/E-Book%20Collection/__Scripts__/pipeline_master.py), honoring **Layer 0 `GOV-04`** artwork immunity FIRST (`GOV-04` overrides `ILL-1` and `VIS-04`):
-     * Embed the confirmed Full HD cover at canonical `images/cover.jpg` and generate `cover.xhtml` at spine index 0 (`preserveAspectRatio="xMidYMid meet"`, `properties="svg"` when EPUB 3) via `18_standardize_all_covers.py` + `COV-2` (`14`).
-     * Purge commercial dead weight and tracking links (`POLICY MAT-1`, `04` / `epub_cleaner`) while preserving author bios ("About the Author"), bibliographies ("Also by"), afterwords, appendices, and illustrations.
-     * Neutralize hardcoded white backgrounds/black text while shielding `cover.xhtml`, `titlepage`, `<pre>`/`<code>`, callouts, and `@font-face` (`07`).
+   - Process books **one by one** (`--dry-run` first, then apply) via [`graduate_ai_playground_books.py`](file:///C:/Users/kaura/Downloads/E-Book%20Collection/__Scripts__/graduate_ai_playground_books.py) / [`__Scripts__\pipeline_master.py`](file:///C:/Users/kaura/Downloads/E-Book%20Collection/__Scripts__/pipeline_master.py) (fail-fast stage execution in unified order `23 -> 14/18 -> 04/11 -> 19 -> 07 -> 10 -> 05 -> 08 -> 06 -> 03 -> 22 -> completeness_auditor -> 20 -> 12 -> 09`), honoring **Layer 0 `GOV-04`** artwork immunity FIRST (`GOV-04` overrides `ILL-1` and `VIS-04`):
+     * Repair UTF-8 / Latin-1 / `cp1252` mojibake (`ENC-01`, `23_utf8_mojibake_repair.py`) with accented-quote guard.
+     * Embed the confirmed Full HD cover (collision-safe matching + `cover_manifest.json` fallback) at URL-encoded `images/cover.jpg` and generate `cover.xhtml` at spine index 0 (`preserveAspectRatio="xMidYMid meet"`, `properties="svg"` when EPUB 3) via `18_standardize_all_covers.py` + `COV-2` (`14`), shielding text-bearing `titlepage.xhtml`.
+     * Purge commercial dead weight and tracking links (`POLICY MAT-1`, `04` / `11` / `epub_cleaner --apply --in-place` or `_staging/`) while honoring `book_overrides.json` / `GOV-04` and preserving author bios ("About the Author"), bibliographies ("Also by"), afterwords, appendices, and illustrations.
+     * Normalize EPUB 3.0 XML via `lxml` **before** CSS/footnote passes (`19_standards_polish_refiner.py`: OPF 2->3 upgrade, `<meta refines>`, `dc:identifier` lock, `[HYGIENE]` `data-amzn-*` strip) so newly upgraded books receive pop-up footnotes cleanly.
+     * Neutralize hardcoded white backgrounds/black text while shielding `cover.xhtml`, `titlepage`, `<pre>`/`<code>`, `.monospace`/`.mono`/`.listing`, `.dropcap`, callouts, and `@font-face` (`07`), purge blank tails / inline space traps, and avoid non-spine `nav.xhtml` landmarks (`RSC-011`, `10`).
      * Upgrade pop-up footnotes (`05`, `epub:type="noteref"` + `doc-backlink`) and apply profile-gated paragraph-aware punctuation polish + NFC (`08 --profile-gated`).
-     * Run lossless-first `06_lossless_asset_diet.py` (skipping `GOV-04` immune titles) and `22_illustration_hd_standardizer.py --audit-only` (optional `--apply` on non-immune blurry art).
-     * Normalize EPUB 3.0 XML via `lxml` (`19_standards_polish_refiner.py`: `<meta refines>`, `dc:identifier` lock, `[HYGIENE]` `data-amzn-*` strip), renumber `toc.ncx` `playOrder="1..N"`, and verify "The Chain Level" checklist with W3C EPUBCheck 5.4.0 (`STR-01`).
+     * Run lossless-first `06_lossless_asset_diet.py` (skipping `GOV-04` immune titles), `03_toc_and_navigation.py` (nested NCX/Nav + `playOrder="1..N"`), and `22_illustration_hd_standardizer.py --audit-only` (optional `--apply` on non-immune blurry art).
 2. **`completeness_auditor` Verification**:
    - Run `__Scripts__\completeness_auditor` + `__Scripts__\20_master_forensic_auditor.py` + `__Scripts__\21_epubcheck_validator.py` to confirm TOC targets, sequential `playOrder="1..N"`, chapter continuity, and W3C EPUBCheck 0-error status (`0 fatals, 0 errors` separated from `[HYGIENE]` lint).
 3. **Canonical Collection Organization (`LIB-01`)**:
    - Relocate the finalized EPUB from `__AI_Playground__` to its canonical shelf:
      `E-Book Collection\[Author Name]\[Series Name]\[Title].epub`
      *(Respecting Windows `MAX_PATH < 260` chars and clean decimal `seriesIndex` numbering without conflicting dual encodings).*
-4. **Targeted Readest Fast-Patch (< 2s Downtime)**:
+4. **Targeted Fast-Patch (< 2s Downtime)**:
    - Compute word counts and fallback total pages (`wc/215` only when Readest progress/total is unset; preserve recorded pagination and any progress `> 1`).
-   - Deploy roaming files (`fast_content_hash` change detection), `cover.png`, and 512px height Lanczos thumbnails.
-   - Terminate `Readest.exe` and Readest-only `msedgewebview2.exe` (`psutil` `--user-data-dir` filter) once, dual-commit full metadata schema atomically to `Books\library.json` and `Readest\library.json`, clear WebView2 caches, and relaunch Readest detached via Task Scheduler.
+   - Deploy roaming files (`fast_content_hash` change detection), migrate `config.json` + furthest reading progress and refresh `groupName` when books move between paths, save `cover.png`, and write 512px height Lanczos thumbnails (`quality=95`).
+   - Terminate `Readest.exe` and Readest-only `msedgewebview2.exe` (`psutil` `--user-data-dir` filter) once, dual-commit full metadata schema atomically to `Books\library.json` and `Readest\library.json`, ensure `readest_thumbnail.dll` `InprocServer32` registration, clear WebView2 caches, and relaunch Readest detached via Task Scheduler.
 
 
 ---
@@ -487,12 +494,12 @@ All collection automation in [`__Scripts__\README.md`](file:///C:/Users/kaura/Do
 | Layer | Prefix | Domain & Key Precedence Rules |
 |---|---|---|
 | **0 Governance** | `GOV-` | `GOV-01` backups & dry-run first; `GOV-02` [`__AI_Playground__`](file:///C:/Users/kaura/Downloads/E-Book%20Collection/__AI_Playground__/README.md) human gate; `GOV-03` preservation whitelist; **`GOV-04` Artwork Immunity** (unconditionally overrides `ILL-1` & `VIS-04`). |
-| **1 Structure** | `STR-` | `lxml.etree` serialization (zero `ns0:`), EPUB 2 -> 3 `<meta refines>` conversion, `mimetype` at byte 0 (`ZIP_STORED`), sequential `toc.ncx` `playOrder="1..N"`, external **W3C EPUBCheck 5.4.0** (`21_epubcheck_validator.py`) separated from `[HYGIENE]` lint (`20_master_forensic_auditor.py`). |
-| **2 Text & CSS** | `TXT-` | `POLICY MAT-1` backmatter/affiliate cleanup (retaining author bios/bibliographies), profile-gated paragraph smart quotes (`TXT-02`), protected Dark Mode CSS hygiene (`TXT-04`), pop-up footnotes (`noteref` + `doc-backlink`), watermark removal (`PRO-WEBNOVEL`). |
-| **3 Visuals** | `VIS-` | **`POLICY COV-1`** (`1400×2100` sRGB Tier A Retail vs Tier B trade-dress exception), **`POLICY COV-2`** comparative cover quality gate, `cover.xhtml` spine-0 SVG wrapper, **`POLICY ILL-1`** denoised Real-ESRGAN (`>= 1.5x` Laplacian gain, delta `< 18.0`, no Lanczos on blurry art), **`VIS-04`** lossless-first asset diet with OPF idempotency. |
-| **4 Library Metadata** | `LIB-` | Canonical folder hygiene (`MAX_PATH < 260`), explicit decimal `seriesIndex`, single-winner deduplication, rich [`12_generate_catalog.py`](file:///C:/Users/kaura/Downloads/E-Book%20Collection/__Scripts__/12_generate_catalog.py) manifest (`profile`, `gov04_immune`, `identifier`, `cleaner_policies`). |
-| **5 Sync** | `SYNC-` | Targeted fast-patch `<2s` ([`fast_patch_readest.py`](file:///C:/Users/kaura/Downloads/E-Book%20Collection/__Scripts__/fast_patch_readest.py)), `psutil` Readest-only WebView2 termination (`--user-data-dir`), `mtime + size + fast_content_hash`, fallback-only `wc/215`, dual-commit `Books\library.json` + `Readest\library.json` with `.bak`. |
-| **6 Profiles** | `PRO-` | `PRO-FANFIC` (custom covers, smart quotes, `GOV-04` art immunity), `PRO-LN` (`GOV-04` pin-up immunity, frontmatter shield), `PRO-LOTM` (Tier B parameterized trade dress + Chapter-1 cleanup), `PRO-WEBNOVEL` (smart quotes, watermark/stub scrubbing), plus declarative per-book exceptions in [`__Scripts__\profiles\book_overrides.json`](file:///C:/Users/kaura/Downloads/E-Book%20Collection/__Scripts__/profiles/book_overrides.json) (`force_profile`, `gov04_immune`, `skip_policies`, `preserve_custom_layout`) so local agents never hardcode book hacks into pipeline scripts. |
+| **1 Structure** | `STR-` | `lxml.etree` serialization (zero `ns0:`), EPUB 2 -> 3 `<meta refines>` conversion, `mimetype` at byte 0 (`ZIP_STORED`), monotonic shared-target `toc.ncx` `playOrder="1..N"` (same `playOrder` when `<content src>` repeats), external **W3C EPUBCheck 5.4.0** (`21_epubcheck_validator.py`) separated from `[HYGIENE]` lint (`20_master_forensic_auditor.py`). |
+| **2 Text & CSS** | `TXT-` | `ENC-01` Latin-1/`cp1252` mojibake repair (`23`), `POLICY MAT-1` backmatter/affiliate cleanup (retaining author bios/bibliographies), profile-gated paragraph smart quotes (`TXT-02`), protected Dark Mode CSS hygiene (`07` shielding `pre`/`code`/`.monospace`/`.mono`/`.listing`/`.dropcap`/`cover`/`titlepage`), pop-up footnotes (`noteref` + `doc-backlink`), watermark removal (`PRO-WEBNOVEL`). |
+| **3 Visuals** | `VIS-` | **`POLICY COV-1`** (`1400×2100` sRGB Tier A Retail vs Tier B trade-dress exception), **`POLICY COV-2`** comparative cover quality gate, `cover.xhtml` spine-0 SVG wrapper (preserving text `titlepage.xhtml`), **`POLICY ILL-1`** denoised Real-ESRGAN (`>= 1.5x` Laplacian gain, delta `< 18.0`, no Lanczos on blurry art), **`VIS-04`** lossless-first asset diet with OPF idempotency. |
+| **4 Library Metadata** | `LIB-` | Canonical folder hygiene (`MAX_PATH < 260`), explicit decimal `seriesIndex`, single-winner deduplication, incremental `(size_bytes, mtime_ns)` [`12_generate_catalog.py`](file:///C:/Users/kaura/Downloads/E-Book%20Collection/__Scripts__/12_generate_catalog.py) manifest (`profile`, `gov04_immune`, `identifier`, `cleaner_policies`). |
+| **5 Sync** | `SYNC-` | Targeted fast-patch `<2s` ([`fast_patch_readest.py`](file:///C:/Users/kaura/Downloads/E-Book%20Collection/__Scripts__/fast_patch_readest.py)), move-safe `config.json`/progress migration (`09`), `psutil` Readest-only WebView2 termination (`--user-data-dir`), `mtime + size + fast_content_hash`, fallback-only `wc/215`, `quality=95` thumbs, `readest_thumbnail.dll` `InprocServer32` HKCU registration, dual-commit `Books\library.json` + `Readest\library.json` with `.bak`. |
+| **6 Profiles** | `PRO-` | `PRO-FANFIC` (custom covers, smart quotes, `GOV-04` art immunity), `PRO-LN` (`GOV-04` pin-up immunity, frontmatter shield), `PRO-LOTM` (Tier B parameterized trade dress + Chapter-1 cleanup), `PRO-WEBNOVEL` (smart quotes, watermark/stub scrubbing), plus declarative per-book exceptions in [`__Scripts__\profiles\book_overrides.json`](file:///C:/Users/kaura/Downloads/E-Book%20Collection/__Scripts__/profiles/book_overrides.json) (`force_profile`, `gov04_immune`, `skip_policies`, `preserve_custom_layout`) enforced across `04`, `07`, `08`, `10`, and `epub_cleaner` so local agents never hardcode book hacks into pipeline scripts. |
 | **7 Runbooks** | `OPS-` | `OPS-01` bounded progress reset (`+300,000 ms` default, `<= 24h` cap via [`reset_group_progress.py`](file:///C:/Users/kaura/Downloads/E-Book%20Collection/__Scripts__/reset_group_progress.py)), `OPS-02` Kindle purge, `OPS-03` Audiobooks (separate domain). |
 
 ---
@@ -501,14 +508,15 @@ All collection automation in [`__Scripts__\README.md`](file:///C:/Users/kaura/Do
 
 1. **Re-use `__Scripts__\` First & Never Hardcode Per-Book Exceptions in Scripts (`book_overrides.json` + `test_policy_contracts.py`)**:
    - Always route standard audits, cleaning, cover embedding, CSS hygiene, footnote upgrades, `lxml` EPUB 3 normalization, and W3C EPUBCheck 5.4.0 through existing modules in `C:\Users\kaura\Downloads\E-Book Collection\__Scripts__\`.
-   - When an individual book needs special handling (skipping `BLANK-1`/`TXT-06`/`MAT-1`, forcing a `PRO-*` profile, or granting `GOV-04` artwork immunity), **NEVER modify core pipeline scripts (`01`–`22`) with ad-hoc `if "Book Title"` checks**. Add a declarative entry to [`__Scripts__\profiles\book_overrides.json`](file:///C:/Users/kaura/Downloads/E-Book%20Collection/__Scripts__/profiles/book_overrides.json) instead (and verify with `python -m unittest discover -s "__Scripts__/tests"` so [`test_policy_contracts.py`](file:///C:/Users/kaura/Downloads/E-Book%20Collection/__Scripts__/tests/test_policy_contracts.py) enforces `lxml.etree` usage, `epub_core` delegation, `GEMINI.md` parity, and valid override schema).
+   - When an individual book needs special handling (skipping `BLANK-1`/`TXT-06`/`MAT-1`, forcing a `PRO-*` profile, or granting `GOV-04` artwork immunity), **NEVER modify core pipeline scripts (`01`–`23`) with ad-hoc `if "Book Title"` checks**. Add a declarative entry to [`__Scripts__\profiles\book_overrides.json`](file:///C:/Users/kaura/Downloads/E-Book%20Collection/__Scripts__/profiles/book_overrides.json) instead (and verify with `python "__Scripts__/run_all_tests.py"` so [`test_policy_contracts.py`](file:///C:/Users/kaura/Downloads/E-Book%20Collection/__Scripts__/tests/test_policy_contracts.py) and `test_policy_fixes.py` enforce `lxml.etree` usage, `epub_core` delegation, `GEMINI.md` parity, and valid override schema across `__Scripts__`, `epub_cleaner`, and `completeness_auditor`).
    - Write thin scratch scripts only for bespoke one-off repairs or read-only diagnostics, and fold genuinely reusable engine fixes permanently back into [`epub_core.py`](file:///C:/Users/kaura/Downloads/E-Book%20Collection/__Scripts__/epub_core.py) + `__Scripts__\tests\`.
 2. **Mandatory Obsidian Vault Logging (`D:\Obsidian\07 - Logs for E-books\`)**:
    - Whenever writing custom scripts, repairing individual edge-case books, diagnosing system/DLL/reader bugs, running major intake/reorg batches, or updating scripts/backups, document the technical rationale, per-book recipes, and code patterns in Obsidian format (YAML frontmatter, `[[wikilinks]]`, callouts, and `## Log` section) inside [`D:\Obsidian\07 - Logs for E-books\`](file:///D:/Obsidian/07%20-%20Logs%20for%20E-books/00%20-%20E-Books%20Engineering%20%26%20Operations%20Index.md) without needing a reminder from the user.
-3. **Mandatory Git Commit & Singular 3-File Backup Update (`__Backups__\`)**:
+3. **Mandatory Git Commit, Post-Satisfaction `_originals/` Cleanup & Singular 3-File Backup Update (`__Backups__\`)**:
    - At the end of every approved edit, book graduation, rename, or script/doc change, commit cleanly via [`git_commit_and_log.py`](file:///C:/Users/kaura/Downloads/E-Book%20Collection/__Scripts__/git_commit_and_log.py) and update/verify the singular 3-file backup (`library_books_backup.zip`, `library_code_and_docs_backup.zip`, `backup_manifest.json` — never leave duplicate mirror folders or extra archives in `__Backups__\`):
      ```powershell
      python "C:\Users\kaura\Downloads\E-Book Collection\__Scripts__\git_commit_and_log.py" -m "<short summary>" --backup
      ```
      *(Or run `manage_backups.py --update --reason "<short summary>"` and `manage_backups.py --verify` separately.)*
+   - **Post-Satisfaction `<book>_originals/` Cleanup Policy (`GOV-01`)**: `<book>_originals/` folders are temporary per-book rollback snapshots created during pipeline edits. Once the user confirms satisfaction with the modified EPUBs in Readest/EPUBCheck and `__Backups__/` passes `--verify`, prune sibling `*_originals/` folders (`manage_backups.py --prune-originals`, or combine `--update --reason "..." --prune-originals`) and re-verify `__Backups__/`.
 
