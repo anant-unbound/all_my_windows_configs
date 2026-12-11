@@ -57,4 +57,4 @@ pwsh -NoProfile -File .\sync-dotfiles.ps1
 - **Docs**: [`CONFIG_INVENTORY.md`](CONFIG_INVENTORY.md) | [`RESTORE PATHS.txt`](RESTORE%20PATHS.txt) | [`SYNC.md`](SYNC.md)
 
 ### Intentionally Excluded (Security & Binaries)
-Auth tokens, private keys, clipboard history, browser logins/cookies, third-party activation scripts (`IAS.cmd`), and compiled `.exe` binaries (`Fix_Stuck_Tooltip.exe`, `WinXCorners.exe`, `nvim-tools`) are excluded via `.gitignore` and script filters.
+Auth tokens, private keys, clipboard history, browser logins/cookies, third-party activation scripts (`IAS.cmd`), and compiled `.exe` binaries (`Fix_Stuck_Tooltip.exe`, `WinXCorners.exe`, `nvim-tools`) are excluded via `.gitignore` and script filters..
