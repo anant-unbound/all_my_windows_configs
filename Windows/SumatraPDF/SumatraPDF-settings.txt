@@ -2,8 +2,8 @@
 
 CheckForUpdates = true
 CustomScreenDPI = 0
-DefaultDisplayMode = single page
-DefaultZoom = fit page
+DefaultDisplayMode = continuous
+DefaultZoom = fit width
 EnableTeXEnhancements = false
 EscToExit = false
 FullPathInTitle = false
@@ -16,19 +16,19 @@ RememberOpenedFiles = true
 RememberStatePerDocument = true
 RestoreSession = true
 ReuseInstance = true
-ShowMenubar = true
-ShowToolbar = true
+ShowMenubar = false
+ShowToolbar = false
 ShowFavorites = false
-ShowToc = true
+ShowToc = false
 ShowLinks = false
 ShowStartPage = true
-SidebarDx = 640
+SidebarDx = 0
 ScrollbarInSinglePage = false
-SmoothScroll = false
+SmoothScroll = true
 FastScrollOverScrollbar = false
 PreventSleepInFullscreen = true
 TabWidth = 300
-Theme = Dark background Bright text
+Theme = Dark
 TocDy = 0
 ToolbarSize = 18
 TreeFontName = automatic
@@ -46,7 +46,7 @@ FixedPageUI [
 	SelectionColor = #f5fc0c
 	WindowMargin = 2 4 2 4
 	PageSpacing = 4 4
-	InvertColors = true
+	InvertColors = false
 	HideScrollbars = false
 ]
 
@@ -59,8 +59,8 @@ EBookUI [
 
 ComicBookUI [
 	WindowMargin = 0 0 0 0
-	PageSpacing = 4 4
-	CbxMangaMode = false
+	PageSpacing = 0 0
+	CbxMangaMode = true
 ]
 
 ChmUI [
@@ -111,23 +111,23 @@ WindowState = 2
 WindowPos = 662 0 1236 1600
 FileStates [
 	[
-		FilePath = C:\Users\kaura\Downloads\Standard Ebooks Advanced EPUB\agatha-christie_the-murder-of-roger-ackroyd_advanced.epub
+		FilePath = C:\Users\kaura\Downloads\Manga\Episode 04 - Alliance of the Golden Witch\Umineko When They Cry - Episode 04 - Volume 01.cbz
 		Favorites [
 		]
 		IsPinned = false
 		IsMissing = false
-		OpenCount = 4
+		OpenCount = 1
 		UseDefaultState = false
-		DisplayMode = single page
-		ScrollPos = -1 217.006
-		PageNo = 7
+		DisplayMode = continuous
+		ScrollPos = -0.177791 -0.177791
+		PageNo = 1
 		Zoom = fit width
 		Rotation = 0
 		WindowState = 2
 		WindowPos = 662 0 1236 1600
 		ShowToc = false
-		SidebarDx = 640
-		DisplayR2L = false
+		SidebarDx = 0
+		DisplayR2L = true
 		ReparseIdx = 0
 	]
 ]
@@ -135,22 +135,22 @@ SessionData [
 	[
 		TabStates [
 			[
-				FilePath = C:\Users\kaura\Downloads\Standard Ebooks Advanced EPUB\agatha-christie_the-murder-of-roger-ackroyd_advanced.epub
-				DisplayMode = single page
-				PageNo = 7
+				FilePath = C:\Users\kaura\Downloads\Manga\Episode 04 - Alliance of the Golden Witch\Umineko When They Cry - Episode 04 - Volume 01.cbz
+				DisplayMode = continuous
+				PageNo = 1
 				Zoom = fit width
 				Rotation = 0
-				ScrollPos = -1 217.006
+				ScrollPos = -0.177791 -0.177791
 				ShowToc = false
 			]
 		]
 		TabIndex = 2
 		WindowState = 2
 		WindowPos = 662 0 1236 1600
-		SidebarDx = 640
+		SidebarDx = 0
 	]
 ]
 TimeOfLastUpdateCheck = 0 0
-OpenCountWeek = 827
+OpenCountWeek = 834
 
 # Settings below are not recognized by the current version

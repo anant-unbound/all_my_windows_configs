@@ -3,7 +3,6 @@
     "IntelliJ IDEA": "C:\\Program Files\\JetBrains\\IntelliJ IDEA 2026.1.1\\bin",
     "JAVA_HOME": "C:\\Program Files\\Java\\jdk-24",
     "OneDrive": "C:\\Users\\kaura\\OneDrive",
-    "OneDriveConsumer": "C:\\Users\\kaura\\OneDrive",
     "PNPM_HOME": "C:\\Users\\kaura\\AppData\\Local\\pnpm",
     "PyCharm Community Edition": "C:\\Program Files\\JetBrains\\PyCharm Community Edition 2025.1\\bin;",
     "TEMP": "C:\\Users\\kaura\\AppData\\Local\\Temp",
@@ -39,6 +38,7 @@
     "C:\\Users\\kaura\\AppData\\Local\\Microsoft\\WinGet\\Packages\\LuaLS.lua-language-server_Microsoft.Winget.Source_8wekyb3d8bbwe\\bin",
     "C:\\Users\\kaura\\AppData\\Local\\PowerToys\\DSCModules\\",
     "C:\\Users\\kaura\\AppData\\Local\\PowerToys\\bin\\",
-    "C:\\Users\\kaura\\.dotnet\\tools"
+    "C:\\Users\\kaura\\.dotnet\\tools",
+    "C:\\Users\\kaura\\AppData\\Local\\Programs\\DeepUninstall\\cli"
   ]
 }

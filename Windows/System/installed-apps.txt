@@ -4,29 +4,29 @@ DisplayName                                                                   Di
 7-Zip 26.06 (x64)                                                             26.06               Igor Pavlov                   
 Alacritty                                                                     0.17.0              Alacritty                     20260731
 AMD Chipset Software                                                          8.11.26.148         Advanced Micro Devices, Inc.  
-AMD DVR                                                                       26.20.26320.1325    Advanced Micro Devices, Inc.  20261119
+AMD DVR                                                                       26.20.26343.1150    Advanced Micro Devices, Inc.  20261217
 AMD GPIO2 Driver                                                              2.2.0.136           Advanced Micro Devices, Inc.  20261204
 AMD I2C Driver                                                                1.2.0.130           Advanced Micro Devices, Inc.  20261204
-AMD Install Manager                                                           26.20.26320.1318    Advanced Micro Devices, Inc.  20261119
+AMD Install Manager                                                           26.20.26343.1142    Advanced Micro Devices, Inc.  20261217
 AMD Interface Driver                                                          2.0.0.29            Advanced Micro Devices, Inc.  20261204
 AMD MicroPEP Driver                                                           1.0.47.0            Advanced Micro Devices, Inc.  20261204
 AMD PPM Provisioning File Driver                                              8.0.0.66            Advanced Micro Devices, Inc.  20261204
 AMD PSP Driver                                                                5.40.0.0            Advanced Micro Devices, Inc.  20261204
-AMD Settings                                                                  2026.1116.1328.2112 Advanced Micro Devices, Inc.  20261119
-AMD Software                                                                  26.11.2             Advanced Micro Devices, Inc.  
-AMD WVR64                                                                     26.20.26320.1324    Advanced Micro Devices, Inc.  20261119
+AMD Settings                                                                  2026.1209.1154.2112 Advanced Micro Devices, Inc.  20261217
+AMD Software                                                                  26.12.1             Advanced Micro Devices, Inc.  
+AMD WVR64                                                                     26.20.26343.1148    Advanced Micro Devices, Inc.  20261217
 AMD_Chipset_Drivers                                                           8.11.26.148         Advanced Micro Devices, Inc.  20261204
 Android SDK Platform-Tools                                                    37.0.3              Google LLC                    20261119
-Antigravity 2.39.0                                                            2.39.0              Google                        
+Antigravity 2.43.1                                                            2.43.1              Google                        
 Application Verifier x64 External Package (DesktopEditions)                   10.1.26100.9457     Microsoft                     20261202
 Application Verifier x64 External Package (OnecoreUAP)                        10.1.26100.9457     Microsoft                     20261202
 AutoHotkey                                                                    2.0.33              AutoHotkey Foundation LLC     
 bat                                                                           0.26.1              David Peter                   20260802
 Beetroot                                                                      1.6.7               beetroot                      
-Branding64                                                                    1.00.0009           Advanced Micro Devices, Inc.  20261119
+Branding64                                                                    1.00.0009           Advanced Micro Devices, Inc.  20261217
 calibre 64bit                                                                 9.20.0              Kovid Goyal                   20261206
 CBX Shell                                                                     4.6.2.0             T800 Productions              20260813
-Copilot                                                                       158.0.4370.61       Microsoft Corporation         20261204
+Copilot                                                                       159.0.4402.78       Microsoft Corporation         20261222
 delta                                                                         0.23.0              Dan Davison                   20261206
 DiagnosticsHub_CollectionService                                              17.14.36412         Microsoft Corporation         20261202
 Discord                                                                       1.0.9243            Discord Inc.                  20252608
@@ -42,7 +42,7 @@ FxSound                                                                       1.
 fzf                                                                           0.75.0              Junegunn Choi                 20261119
 Git                                                                           2.56.1              The Git Development Community 20261206
 GitHub CLI                                                                    2.106.1             GitHub, Inc.                  20261206
-Google Chrome                                                                 158.0.8127.108      Google LLC                    20261204
+Google Chrome                                                                 159.0.8154.113      Google LLC                    20261222
 gsudo v2.6.1                                                                  2.6.1               Gerardo Grignoli              20251012
 HandBrake 1.11.2                                                              1.11.2                                            
 IntelliJ IDEA 2026.3.1                                                        263.8311.190        JetBrains s.r.o.              
@@ -100,11 +100,11 @@ Microsoft ASP.NET Core 9.0.23 Shared Framework (x64)                          9.
 Microsoft ASP.NET Core 9.0.23 Shared Framework (x86)                          9.0.23.26523        Microsoft Corporation         20261210
 Microsoft ASP.NET Core 9.0.23 Targeting Pack (x64)                            9.0.23.26523        Microsoft Corporation         20261210
 Microsoft ASP.NET Core 9.0.23 Targeting Pack (x86)                            9.0.23.26523        Microsoft Corporation         20261210
-Microsoft Edge                                                                158.0.4370.61       Microsoft Corporation         20261204
-Microsoft Edge WebView2 Runtime                                               158.0.4370.61       Microsoft Corporation         20261204
+Microsoft Edge                                                                159.0.4402.78       Microsoft Corporation         20261222
+Microsoft Edge WebView2 Runtime                                               159.0.4402.78       Microsoft Corporation         20261222
 Microsoft NetStandard SDK                                                     15.0.51105          Microsoft Corporation         20261210
-Microsoft Office Home and Student 2021 - en-us                                16.0.20326.20440    Microsoft Corporation         
-Microsoft OneDrive                                                            26.213.1101.0009    Microsoft Corporation         
+Microsoft Office Home and Student 2021 - en-us                                16.0.20326.20498    Microsoft Corporation         
+Microsoft OneDrive                                                            26.218.1108.0006    Microsoft Corporation         
 Microsoft Portable Library Multi-Targeting Pack                               17.0.36015.10       Microsoft Corporation         20261210
 Microsoft Portable Library Multi-Targeting Pack Language Pack - enu           17.0.36015.10       Microsoft Corporation         20261210
 Microsoft UniversalWindowsPlatform SDK                                        15.9.16             Microsoft                     20261210
@@ -172,10 +172,10 @@ Neovim                                                                        0.
 Ngrok                                                                         3.3.1               ngrok, Inc.                   20260826
 Node.js                                                                       26.14.0             Node.js Foundation            20261206
 Obsidian                                                                      1.15.1              Obsidian                      
-Office 16 Click-to-Run Extensibility Component                                16.0.20326.20440    Microsoft Corporation         20261209
+Office 16 Click-to-Run Extensibility Component                                16.0.20326.20498    Microsoft Corporation         20261226
 Open-Shell                                                                    4.4.198             The Open-Shell Team           20260624
-OpenComic 2.0.0                                                               2.0.0               Oleguer Llopart               
-Photos                                                                        26.213.1101.0009    Microsoft Corporation         
+OpenComic 2.0.1                                                               2.0.1               Oleguer Llopart               
+Photos                                                                        26.218.1108.0006    Microsoft Corporation         
 PowerToys (Preview)                                                           0.102.3290.0        Microsoft Corporation         20261206
 PowerToys (Preview) x64                                                       0.102.3290.0        Microsoft Corporation         20261206
 Python 3.13.17 (64-bit)                                                       3.13.17150.0        Python Software Foundation    
@@ -188,10 +188,9 @@ Python 3.13.17 pip Bootstrap (64-bit)                                         3.
 Python 3.13.17 Standard Library (64-bit)                                      3.13.17150.0        Python Software Foundation    20261102
 Python 3.13.17 Tcl/Tk Support (64-bit)                                        3.13.17150.0        Python Software Foundation    20261102
 Python 3.13.17 Test Suite (64-bit)                                            3.13.17150.0        Python Software Foundation    20261102
-Python Launcher                                                               3.13.4150.0         Python Software Foundation    20250605
 Python Launcher                                                               3.15.2150.0         Python Software Foundation    20261119
 qBittorrent                                                                   5.3.0               The qBittorrent project       
-Readest                                                                       0.12.26-2026121006  bilingify                     
+Readest                                                                       0.12.26-2026122606  bilingify                     
 Revo Uninstaller Pro 5.5.2                                                    5.5.2               VS Revo Group, Ltd.           20260919
 RipGrep MSVC                                                                  16.0.0              BurntSushi                    20261206
 Rustup: the Rust toolchain installer                                          1.29.3                                            
@@ -201,11 +200,12 @@ SDK ARM64 Additions                                                           10
 SDK ARM64 Redistributables                                                    10.1.26100.9457     Microsoft Corporation         20261202
 SoulseekQt version 2026.4.30 (64-bit)                                         2026.4.30 (64-bit)  Soulseek LLC                  20261102
 starship                                                                      1.27.0              Starship Contributors         20261102
+SumatraPDF                                                                    3.6.1               Krzysztof Kowalczyk           20261228
 Telegram Desktop                                                              7.5.1               Telegram FZ-LLC               20261206
 Universal CRT Extension SDK                                                   10.1.26100.9457     Microsoft Corporation         20261202
 Universal CRT Headers Libraries and Sources                                   10.1.26100.9457     Microsoft Corporation         20261202
-Universal CRT Redistributable                                                 10.1.26100.9457     Microsoft Corporation         20261202
 Universal CRT Redistributable                                                 10.0.26624          Microsoft Corporation         20261202
+Universal CRT Redistributable                                                 10.1.26100.9457     Microsoft Corporation         20261202
 Universal CRT Tools x64                                                       10.1.26100.9457     Microsoft Corporation         20261202
 Universal CRT Tools x86                                                       10.1.26100.9457     Microsoft Corporation         20261202
 Universal General MIDI DLS Extension SDK                                      10.1.26100.9457     Microsoft Corporation         20261202
@@ -294,7 +294,7 @@ WinRT Intellisense UAP - en-us                                                10
 WinRT Intellisense UAP - Other Languages                                      10.1.26100.9457     Microsoft Corporation         20261202
 Yazi                                                                          26.9.1              sxyazi                        20260919
 Zellij                                                                        0.46.1              Zellij Contributors           20261206
-Zen Browser (x64 en-US)                                                       1.25.1b             Zen OSS Team                  
+Zen Browser (x64 en-US)                                                       1.28b               Zen OSS Team                  
 Zig                                                                           0.17.1              Zig Programming Language      20261119
 zoxide                                                                        0.10.0              Ajeet D'Souza                 20260802
 

@@ -1,6 +1,6 @@
 {
 	"$schema" : "https://aka.ms/winget-packages.schema.2.0.json",
-	"CreationDate" : "2026-12-10T21:01:20.400-00:00",
+	"CreationDate" : "2026-12-28T20:35:20.386-00:00",
 	"Sources" : 
 	[
 		{
@@ -50,6 +50,9 @@
 				},
 				{
 					"PackageIdentifier" : "Google.Antigravity"
+				},
+				{
+					"PackageIdentifier" : "Google.Chrome.EXE"
 				},
 				{
 					"PackageIdentifier" : "Google.PlatformTools"
@@ -194,6 +197,9 @@
 				},
 				{
 					"PackageIdentifier" : "Starship.Starship"
+				},
+				{
+					"PackageIdentifier" : "SumatraPDF.SumatraPDF"
 				},
 				{
 					"PackageIdentifier" : "Telegram.TelegramDesktop"

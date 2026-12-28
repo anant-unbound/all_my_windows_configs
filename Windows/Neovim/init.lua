@@ -105,9 +105,12 @@ require("lazy").setup({
     opts = {
       enabled = function()
         -- Keep completion off in real comments, without treating URLs or `--` code as comments.
+        -- In Insert mode, cursor col sits 1 byte past the just-typed char at EOL, so inspect col - 1.
+        local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+        local target_col = (vim.api.nvim_get_mode().mode:sub(1, 1) == "i" and col > 0) and (col - 1) or col
 
         -- Check Tree-sitter nodes, then fall back to syntax groups when no parser is available.
-        local ok, node = pcall(vim.treesitter.get_node)
+        local ok, node = pcall(vim.treesitter.get_node, { pos = { row - 1, target_col } })
         if ok and node then
           local current = node
           while current do
@@ -117,7 +120,7 @@ require("lazy").setup({
             current = current:parent()
           end
         else
-          local syntax_group = vim.fn.synIDattr(vim.fn.synID(vim.fn.line("."), vim.api.nvim_win_get_cursor(0)[2] + 1, 1), "name")
+          local syntax_group = vim.fn.synIDattr(vim.fn.synID(row, target_col + 1, 1), "name")
           if syntax_group:lower():find("comment") then
             return false
           end

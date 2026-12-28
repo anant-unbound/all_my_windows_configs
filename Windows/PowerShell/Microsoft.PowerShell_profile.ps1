@@ -158,3 +158,12 @@ function Invoke-Starship-PreCommand {
 Invoke-Expression (&starship init powershell)
 
 function zellij { & "C:\Users\kaura\AppData\Local\Zellij\zellij.exe" @args }
+
+# Git tab-completion
+Import-Module posh-git
+
+# Fuzzy branch switcher using fzf
+function gb {
+    $branch = git branch --format='%(refname:short)' | fzf
+    if ($branch) { git switch $branch }
+}
