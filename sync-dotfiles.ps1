@@ -129,7 +129,7 @@ Map (Join-Path $local 'SumatraPDF\SumatraPDF-settings.txt') 'Windows/SumatraPDF/
 Map (Join-Path $roaming 'Code\User\settings.json') 'Windows/VSCode/settings.json'
 Map (Join-Path $roaming 'Code\User\keybindings.json') 'Windows/VSCode/keybindings.json'
 Map (Join-Path $roaming 'qBittorrent\qBittorrent.ini') 'Windows/qBittorrent/qBittorrent.ini'
-Map (Join-Path $profileRoot '.gemini\GEMINI.md') 'Windows/Gemini/GEMINI.md'
+Map (Join-Path $roaming 'com.bilingify.readest\settings.json') 'Windows/Readest/settings.json'
 
 $zenProfile = Join-Path $roaming 'zen\Profiles\or7jt2fi.Default (release)'
 Map (Join-Path $zenProfile 'customKeys.json') 'Windows/ZenBrowser/customKeys.json'
@@ -169,7 +169,7 @@ Map (Join-Path $roaming 'OpenComic\storage\shortcuts.json') 'Windows/OpenComic/s
 # --- Custom Scripts (exclude IAS.cmd & compiled EXEs) ---
 Map (Join-Path $oneDriveDesktop 'Invoke-WindowsMaintenance.ps1') 'Windows/Scripts/Invoke-WindowsMaintenance.ps1'
 Map (Join-Path $oneDriveDesktop 'MAINTENANCE-USAGE.md') 'Windows/Scripts/MAINTENANCE-USAGE.md'
-Map (Join-Path $oneDriveDesktop 'Reset-NetworkToDefaults.bat') 'Windows/Scripts/Reset-NetworkToDefaults.bat'
+Map 'D:\Scripts\Reset-NetworkToDefaults.bat' 'Windows/Scripts/Reset-NetworkToDefaults.bat'
 Map 'D:\Scripts\Enable_Clipboard_History_for_all_users.reg' 'Windows/Scripts/Enable_Clipboard_History_for_all_users.reg'
 Map 'D:\Scripts\Fix_PC_System_Services_Admin.bat' 'Windows/Scripts/Fix_PC_System_Services_Admin.bat'
 Map 'D:\Scripts\Installed app list.ps1' 'Windows/Scripts/Installed app list.ps1'
@@ -227,7 +227,8 @@ $exportPaths = @(
     'Windows/System/installed-apps.txt',
     'Windows/System/winget-packages.json',
     'Windows/System/user-env-vars.json',
-    'Windows/System/startup-and-tasks.txt'
+    'Windows/System/startup-and-tasks.txt',
+    'Windows/System/Tasks/Readest_Runner.xml'
 )
 
 if (-not $DryRun -and -not $SkipExports) {
@@ -307,11 +308,17 @@ if (-not $DryRun -and -not $SkipExports) {
             $s = $sh.CreateShortcut($_.FullName)
             "$($_.Name) -> $($s.TargetPath) $($s.Arguments)"
         }
-        $tasks = Get-ScheduledTask | Where-Object { $_.TaskPath -notlike "\Microsoft\*" } | Select-Object TaskName, TaskPath, State | Format-Table -AutoSize | Out-String
+        $tasks = Get-ScheduledTask | Where-Object { $_.TaskPath -notlike "\Microsoft\*" -and $_.TaskPath -notlike "\SoftLanding\*" } | Select-Object TaskName, TaskPath, State | Format-Table -AutoSize | Out-String
         $hkcuRun = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' | Select-Object * -ExcludeProperty PSPath, PSParentPath, PSChildName, PSDrive, PSProvider | Out-String
         $hklmRun = Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run' | Select-Object * -ExcludeProperty PSPath, PSParentPath, PSChildName, PSDrive, PSProvider | Out-String
         @('=== Startup Folder Shortcuts ===', $startupItems, "`n=== HKCU Run ===", $hkcuRun, '=== HKLM Run ===', $hklmRun, '=== Non-Microsoft Scheduled Tasks ===', $tasks) | Set-Content -LiteralPath $tasksTmp -Encoding utf8
         if (Copy-AtomicIfChanged -Source $tasksTmp -Target (Join-Path $repo 'Windows\System\startup-and-tasks.txt')) { Write-Host 'Exported: Windows/System/startup-and-tasks.txt' }
+
+        if (Get-ScheduledTask -TaskName 'Readest_Runner' -ErrorAction SilentlyContinue) {
+            $taskXmlTmp = Join-Path $tmpDir 'Readest_Runner.xml'
+            Export-ScheduledTask -TaskName 'Readest_Runner' | Set-Content -LiteralPath $taskXmlTmp -Encoding Unicode
+            if (Copy-AtomicIfChanged -Source $taskXmlTmp -Target (Join-Path $repo 'Windows\System\Tasks\Readest_Runner.xml')) { Write-Host 'Exported: Windows/System/Tasks/Readest_Runner.xml' }
+        }
     } finally {
         Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
     }

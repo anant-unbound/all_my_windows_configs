@@ -49,8 +49,8 @@ Git remote: `https://github.com/AnantTux/all_my_windows_configs.git` (`main`)
 | **CDisplayEx** (`1.10.x`) | `HKCU\Software\CDisplayEx\{Options,Shortcuts}` | `Windows/CDisplayEx/` | Viewer options & shortcuts registry exports. |
 | **Beetroot** (`1.6.7`) | `%APPDATA%\com.beetroot.desktop\` + `HKCU\Run\Beetroot` | Installed via `MNardit.Beetroot` | Clipboard manager; `clipboard.db` history intentionally excluded from Git. |
 | **LocalSend** (`1.18.2`) & **KeePassXC** (`2.8.0`) | `%APPDATA%\LocalSend\settings.json`, `%APPDATA%\KeePassXC\keepassxc.ini` | Installed via winget | Config files contain RSA/KeeShare private keys, so intentionally excluded from Git. |
-| **Readest** (`0.12.20`) | `%APPDATA%\com.bilingify.readest\` + Task `Readest_Runner` | Installed via `chrox.Readest` | Library/progress synced via `E-Book Collection` repo; `Readest_Runner` registered by `bootstrap\03-Setup-WSL-And-Tasks.ps1`. |
-| **Gemini / Antigravity Global Rules** | `~\.gemini\GEMINI.md` | `Windows/Gemini/GEMINI.md` | Global user rules for E-Book Collection & Readest synchronization. |
+| **Readest** (`0.12.20`) | `%APPDATA%\com.bilingify.readest\settings.json` + Task `Readest_Runner` | `Windows/Readest/settings.json` & `Windows/System/Tasks/Readest_Runner.xml` | App preferences (cloud tokens blank/unconfigured); library/progress synced via `E-Book Collection` repo. |
+| **Gemini / Antigravity AI Files** | `~\.gemini\` & Markdown/prompts | Separate private `my-ai-things` repo | Moved out of public `all_my_windows_configs` into private `my-ai-things`. |
 
 ---
 
@@ -58,7 +58,7 @@ Git remote: `https://github.com/AnantTux/all_my_windows_configs.git` (`main`)
 | Script / Snapshot | Live Location | Backup Location | Notes |
 |---|---|---|---|
 | **Windows Maintenance** | `OneDrive\Desktop\Invoke-WindowsMaintenance.ps1` + `MAINTENANCE-USAGE.md` | `Windows/Scripts/` | Temp/Prefetch/Update cleanup, DNS/Winsock reset, DISM, SFC. |
-| **Network Reset** | `OneDrive\Desktop\Reset-NetworkToDefaults.bat` (also `Desktop\`, `D:\Scripts\`) | `Windows/Scripts/Reset-NetworkToDefaults.bat` | Full DHCP, proxy, DNS, TCP/IP, Winsock, firewall reset. |
+| **Network Reset** | `D:\Scripts\Reset-NetworkToDefaults.bat` | `Windows/Scripts/Reset-NetworkToDefaults.bat` | Full DHCP, proxy, DNS, TCP/IP, Winsock, firewall reset. |
 | **D:\Scripts Utilities** | `D:\Scripts\` | `Windows/Scripts/` | `Enable_Clipboard_History_for_all_users.reg`, `Fix_PC_System_Services_Admin.bat`, `Installed app list.ps1`, `Restart_explorer.bat`, `safe_drive_organizer.py`, `fix_minimize_issue/*.bat`. |
 | **System Snapshots** | Generated live | `Windows/System/` | `winget-packages.json`, `installed-apps.txt`, `user-env-vars.json`, `startup-and-tasks.txt` (includes `Readest_Runner` & Startup `.lnk` targets). |
 

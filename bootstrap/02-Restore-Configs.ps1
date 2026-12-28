@@ -101,7 +101,7 @@ Restore-Tree 'Windows/PeaceEQ' (Join-Path $docsRoot 'Peace automatic configurati
 Restore-Tree 'Windows/Calibre' (Join-Path $roaming 'calibre')
 Restore-File 'Windows/OpenComic/config.json' (Join-Path $roaming 'OpenComic\storage\config.json')
 Restore-File 'Windows/OpenComic/shortcuts.json' (Join-Path $roaming 'OpenComic\storage\shortcuts.json')
-Restore-File 'Windows/Gemini/GEMINI.md' (Join-Path $profileRoot '.gemini\GEMINI.md')
+Restore-File 'Windows/Readest/settings.json' (Join-Path $roaming 'com.bilingify.readest\settings.json')
 
 # Zen Browser: restore into active profile if present
 $zenProfilesRoot = Join-Path $roaming 'zen\Profiles'
@@ -127,7 +127,7 @@ if ($obsidianVault) {
 # 4. Custom Scripts
 Restore-File 'Windows/Scripts/Invoke-WindowsMaintenance.ps1' (Join-Path $desktopRoot 'Invoke-WindowsMaintenance.ps1')
 Restore-File 'Windows/Scripts/MAINTENANCE-USAGE.md' (Join-Path $desktopRoot 'MAINTENANCE-USAGE.md')
-Restore-File 'Windows/Scripts/Reset-NetworkToDefaults.bat' (Join-Path $desktopRoot 'Reset-NetworkToDefaults.bat')
+Restore-File 'Windows/Scripts/Reset-NetworkToDefaults.bat' (Join-Path $scriptsBase 'Reset-NetworkToDefaults.bat')
 foreach ($s in @('Enable_Clipboard_History_for_all_users.reg', 'Fix_PC_System_Services_Admin.bat', 'Installed app list.ps1', 'Restart_explorer.bat', 'safe_drive_organizer.py')) {
     Restore-File "Windows/Scripts/$s" (Join-Path $scriptsBase $s)
 }
