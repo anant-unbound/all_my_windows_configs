@@ -26,31 +26,25 @@ C:\WINDOWS\system32\SecurityHealthSystray.exe "C:\WINDOWS\System32\DriverStore\F
 
 === Non-Microsoft Scheduled Tasks ===
 
-TaskName                                                                                 TaskPath
---------                                                                                 --------                       
-CreateExplorerShellUnelevatedTask                                                        \                              
-OneDrive Per-Machine Standalone Update Task                                              \                              
-OneDrive Reporting Task-S-1-5-21-1076164025-20594862-902075946-1001                      \                              
-OneDrive Startup Task-S-1-5-21-1076164025-20594862-902075946-1001                        \                              
-PlatformExperiencesHelper_Daily                                                          \                              
-PlatformExperiencesHelper_Metrics                                                        \                              
-PlatformExperiencesHelper_OnUnlock                                                       \                              
-Readest_Runner                                                                           \                              
-StartCN                                                                                  \                              
-StartDVR                                                                                 \                              
-RunPlatformExperienceHelperOnUnlock                                                      \GoogleUserPEH\                
-RunPlatformExperienceHelper_Daily                                                        \GoogleUserPEH\                
-RunPlatformExperienceHelper_Metrics                                                      \GoogleUserPEH\                
-LenovoMachineFixUser_OOBE_AUTO_Notification                                              \Lenovo\                       
-Lenovo UDC Diagnostic Scan                                                               \Lenovo\UDC\                   
-Zen Background Update S-1-5-21-1076164025-20594862-902075946-1001 F0DC299D809B9700       \Mozilla\                      
-Zen Default Browser Agent F0DC299D809B9700                                               \Mozilla\                      
-Autorun for kaura                                                                        \PowerToys\                    
-ActionCenterDeferralTask-{3fdb6d3a-df66-481b-8e01-8b4dc44c5dba}                          \SoftLanding\S-1-5-21-10761640…
-ActionCenterRefreshForExpirationTask-{2b5d3cef-4d62-4a12-a7c5-9cc13d0421a9}              \SoftLanding\S-1-5-21-10761640…
-ActionCenterTriggerTask-128000000001627409-render-{a42070df-c518-49c7-8524-5e6c7df323c7} \SoftLanding\S-1-5-21-10761640…
-SoftLandingCreativeManagementTask                                                        \SoftLanding\S-1-5-21-10761640…
-SoftLandingRefreshForExpirationTask-{f53e8325-09da-4465-91a2-78726191f6b8}               \SoftLanding\S-1-5-21-10761640…
-SoftLandingCreativeManagementTask                                                        \SoftLanding\S-1-5-21-10761640…
+TaskName                                                                           TaskPath           State
+--------                                                                           --------           -----
+CreateExplorerShellUnelevatedTask                                                  \                  Ready
+OneDrive Per-Machine Standalone Update Task                                        \                  Ready
+OneDrive Reporting Task-S-1-5-21-1076164025-20594862-902075946-1001                \                  Ready
+OneDrive Startup Task-S-1-5-21-1076164025-20594862-902075946-1001                  \                  Ready
+PlatformExperiencesHelper_Daily                                                    \                  Ready
+PlatformExperiencesHelper_Metrics                                                  \                  Ready
+PlatformExperiencesHelper_OnUnlock                                                 \                  Ready
+Readest_Runner                                                                     \                  Ready
+StartCN                                                                            \                  Ready
+StartDVR                                                                           \                  Ready
+RunPlatformExperienceHelperOnUnlock                                                \GoogleUserPEH\    Ready
+RunPlatformExperienceHelper_Daily                                                  \GoogleUserPEH\    Ready
+RunPlatformExperienceHelper_Metrics                                                \GoogleUserPEH\    Ready
+LenovoMachineFixUser_OOBE_AUTO_Notification                                        \Lenovo\           Ready
+Lenovo UDC Diagnostic Scan                                                         \Lenovo\UDC\    Disabled
+Zen Background Update S-1-5-21-1076164025-20594862-902075946-1001 F0DC299D809B9700 \Mozilla\          Ready
+Zen Default Browser Agent F0DC299D809B9700                                         \Mozilla\          Ready
+Autorun for kaura                                                                  \PowerToys\        Ready
 
 
