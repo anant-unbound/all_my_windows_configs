@@ -63,6 +63,12 @@ Tab::return
 +Tab::return
 #HotIf
 
+; SumatraPDF: Tab toggles between zoomed Fullscreen and Presentation mode
+; (for double-page spreads), then returns to Fullscreen with centered horizontal scroll.
+#HotIf IsSumatraCanvasActive()
+Tab::ToggleSumatraDoubleSpread()
+#HotIf
+
 
 ; ============================================================
 ; SWITCH TO A VIRTUAL DESKTOP
@@ -893,4 +899,127 @@ ShowDesktopError(error) {
         "Virtual desktop action failed:`n`n" error.Message,
         "Virtual desktop shortcut"
     )
+}
+
+
+; ============================================================
+; SUMATRAPDF DOUBLE-SPREAD TOGGLE
+; ============================================================
+
+IsSumatraCanvasActive() {
+    hwnd := WinActive("ahk_class SUMATRA_PDF_FRAME ahk_exe SumatraPDF.exe")
+    if !hwnd
+        return false
+
+    try {
+        focused := ControlGetFocus("A")
+        if focused {
+            cls := WinGetClass("ahk_id " focused)
+            if (cls != "SUMATRA_PDF_CANVAS" && cls != "SUMATRA_PDF_FRAME")
+                return false
+        }
+    } catch {
+        return false
+    }
+
+    return true
+}
+
+
+ToggleSumatraDoubleSpread() {
+    static WS_CAPTION := 0x00C00000
+    static WS_SCROLLBARS := 0x00300000
+    static inPresentationByHwnd := Map()
+
+    hwnd := WinActive("ahk_class SUMATRA_PDF_FRAME ahk_exe SumatraPDF.exe")
+    if !hwnd
+        return
+
+    try {
+        canvas := ControlGetHwnd("SUMATRA_PDF_CANVAS1", "ahk_id " hwnd)
+    } catch {
+        return
+    }
+
+    fStyle := WinGetStyle("ahk_id " hwnd)
+    cStyle := WinGetStyle("ahk_id " canvas)
+
+    isFullscreenOrPres := (fStyle & WS_CAPTION) = 0
+    hasScrollbars := (cStyle & WS_SCROLLBARS) != 0
+
+    if (isFullscreenOrPres && (!hasScrollbars || inPresentationByHwnd.Get(hwnd, false))) {
+        ; Currently in Presentation mode -> exit to Windowed, enter Fullscreen, center horizontally
+        inPresentationByHwnd[hwnd] := false
+        Send("^l")
+        if !WaitForSumatraStyle(hwnd, WS_CAPTION, true, 700)
+            return
+
+        Send("f")
+        WaitForSumatraStyle(hwnd, WS_CAPTION, false, 700)
+        Sleep(30)
+        CenterSumatraCanvas(canvas)
+    } else {
+        ; Currently in Fullscreen or Windowed -> enter Presentation mode for double spread
+        inPresentationByHwnd[hwnd] := true
+        Send("^l")
+    }
+}
+
+
+WaitForSumatraStyle(hwnd, mask, expectSet, timeoutMs := 700) {
+    deadline := A_TickCount + timeoutMs
+    while (A_TickCount < deadline) {
+        try {
+            flagSet := (WinGetStyle("ahk_id " hwnd) & mask) != 0
+            if (flagSet = expectSet)
+                return true
+        } catch {
+            return false
+        }
+        Sleep(15)
+    }
+    return false
+}
+
+
+GetSumatraHScroll(cHwnd, &nMin, &nMax, &nPage, &nPos) {
+    si := Buffer(28, 0)
+    NumPut("UInt", 28, si, 0)
+    NumPut("UInt", 0x17, si, 4) ; SIF_ALL
+    ok := DllCall("User32\GetScrollInfo", "Ptr", cHwnd, "Int", 0, "Ptr", si, "Int")
+    nMin := ok ? NumGet(si, 8, "Int") : 0
+    nMax := ok ? NumGet(si, 12, "Int") : 0
+    nPage := ok ? NumGet(si, 16, "UInt") : 0
+    nPos := ok ? NumGet(si, 20, "Int") : 0
+    return ok
+}
+
+
+CenterSumatraCanvas(cHwnd) {
+    static WM_HSCROLL := 0x0114
+    static WM_MOUSEHWHEEL := 0x020E
+    static SB_LINELEFT := 0
+    static SB_LINERIGHT := 1
+
+    if !GetSumatraHScroll(cHwnd, &nMin, &nMax, &nPage, &cur)
+        return
+
+    if (nMax <= nMin || nPage = 0 || nPage >= (nMax - nMin + 1))
+        return
+
+    mid := nMin + ((nMax - nMin + 1 - nPage) // 2)
+    Loop 40 {
+        if !GetSumatraHScroll(cHwnd, &nMin, &nMax, &nPage, &cur)
+            break
+        diff := mid - cur
+        if (Abs(diff) <= 16)
+            break
+        if (Abs(diff) >= 96) {
+            delta := (diff > 0) ? 120 : -120
+            DllCall("User32\SendMessageW", "Ptr", cHwnd, "UInt", WM_MOUSEHWHEEL, "Ptr", ((delta & 0xFFFF) << 16), "Ptr", 0)
+        } else {
+            cmd := (diff > 0) ? SB_LINERIGHT : SB_LINELEFT
+            DllCall("User32\SendMessageW", "Ptr", cHwnd, "UInt", WM_HSCROLL, "Ptr", cmd, "Ptr", 0)
+        }
+    }
 }
