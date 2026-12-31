@@ -1,6 +1,6 @@
 {
 	"$schema" : "https://aka.ms/winget-packages.schema.2.0.json",
-	"CreationDate" : "2026-12-28T20:42:50.645-00:00",
+	"CreationDate" : "2026-12-31T16:48:00.073-00:00",
 	"Sources" : 
 	[
 		{
@@ -80,6 +80,9 @@
 				},
 				{
 					"PackageIdentifier" : "Microsoft.AppInstaller"
+				},
+				{
+					"PackageIdentifier" : "Microsoft.CopilotEXE"
 				},
 				{
 					"PackageIdentifier" : "Microsoft.DotNet.DesktopRuntime.10"
@@ -203,9 +206,6 @@
 				},
 				{
 					"PackageIdentifier" : "Telegram.TelegramDesktop"
-				},
-				{
-					"PackageIdentifier" : "Tonec.InternetDownloadManager"
 				},
 				{
 					"PackageIdentifier" : "VideoLAN.VLC"

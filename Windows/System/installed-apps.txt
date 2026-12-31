@@ -190,7 +190,7 @@ Python 3.13.17 Tcl/Tk Support (64-bit)                                        3.
 Python 3.13.17 Test Suite (64-bit)                                            3.13.17150.0        Python Software Foundation    20261102
 Python Launcher                                                               3.15.2150.0         Python Software Foundation    20261119
 qBittorrent                                                                   5.3.0               The qBittorrent project       
-Readest                                                                       0.12.26-2026122606  bilingify                     
+Readest                                                                       0.12.26-2026123006  bilingify                     
 Revo Uninstaller Pro 5.5.2                                                    5.5.2               VS Revo Group, Ltd.           20260919
 RipGrep MSVC                                                                  16.0.0              BurntSushi                    20261206
 Rustup: the Rust toolchain installer                                          1.29.3                                            

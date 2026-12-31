@@ -107,11 +107,11 @@ Themes [
 
 # You're not expected to change those manually
 UiLanguage = en
-WindowState = 2
+WindowState = 3
 WindowPos = 662 0 1236 1600
 FileStates [
 	[
-		FilePath = C:\Users\kaura\Downloads\Manga\Episode 04 - Alliance of the Golden Witch\Umineko When They Cry - Episode 04 - Volume 01.cbz
+		FilePath = C:\Users\kaura\Downloads\Manga\Episode 04 - Alliance of the Golden Witch\Umineko When They Cry - Episode 04 - Volume 03.cbz
 		Favorites [
 		]
 		IsPinned = false
@@ -123,7 +123,67 @@ FileStates [
 		PageNo = 1
 		Zoom = fit width
 		Rotation = 0
-		WindowState = 2
+		WindowState = 3
+		WindowPos = 662 0 1236 1600
+		ShowToc = false
+		SidebarDx = 0
+		DisplayR2L = true
+		ReparseIdx = 0
+	]
+	[
+		FilePath = C:\Users\kaura\Downloads\Avengers & Secret Wars by Jonathan Hickman (2012-2015)\Avengers by Jonathan Hickman - The Complete Collection v01 (2020) (Digital) (EJGriffin-Empire).cbz
+		Favorites [
+		]
+		IsPinned = false
+		IsMissing = false
+		OpenCount = 2
+		UseDefaultState = false
+		DisplayMode = continuous
+		ScrollPos = -0.392721 503.297
+		PageNo = 1
+		Zoom = fit width
+		Rotation = 0
+		WindowState = 3
+		WindowPos = 662 0 1236 1600
+		ShowToc = false
+		SidebarDx = 0
+		DisplayR2L = true
+		ReparseIdx = 0
+	]
+	[
+		FilePath = C:\Users\kaura\Downloads\Manga\Episode 04 - Alliance of the Golden Witch\Umineko When They Cry - Episode 04 - Volume 02.cbz
+		Favorites [
+		]
+		IsPinned = false
+		IsMissing = false
+		OpenCount = 2
+		UseDefaultState = false
+		DisplayMode = continuous
+		ScrollPos = -1 507.75
+		PageNo = 449
+		Zoom = 100
+		Rotation = 0
+		WindowState = 3
+		WindowPos = 662 0 1236 1600
+		ShowToc = false
+		SidebarDx = 0
+		DisplayR2L = true
+		ReparseIdx = 0
+	]
+	[
+		FilePath = C:\Users\kaura\Downloads\Manga\Episode 04 - Alliance of the Golden Witch\Umineko When They Cry - Episode 04 - Volume 01.cbz
+		Favorites [
+		]
+		IsPinned = false
+		IsMissing = false
+		OpenCount = 2
+		UseDefaultState = false
+		DisplayMode = continuous
+		ScrollPos = -1 507.75
+		PageNo = 462
+		Zoom = 100
+		Rotation = 0
+		WindowState = 3
 		WindowPos = 662 0 1236 1600
 		ShowToc = false
 		SidebarDx = 0
@@ -135,7 +195,16 @@ SessionData [
 	[
 		TabStates [
 			[
-				FilePath = C:\Users\kaura\Downloads\Manga\Episode 04 - Alliance of the Golden Witch\Umineko When They Cry - Episode 04 - Volume 01.cbz
+				FilePath = C:\Users\kaura\Downloads\Avengers & Secret Wars by Jonathan Hickman (2012-2015)\Avengers by Jonathan Hickman - The Complete Collection v01 (2020) (Digital) (EJGriffin-Empire).cbz
+				DisplayMode = continuous
+				PageNo = 1
+				Zoom = fit width
+				Rotation = 0
+				ScrollPos = -0.392721 503.297
+				ShowToc = false
+			]
+			[
+				FilePath = C:\Users\kaura\Downloads\Manga\Episode 04 - Alliance of the Golden Witch\Umineko When They Cry - Episode 04 - Volume 03.cbz
 				DisplayMode = continuous
 				PageNo = 1
 				Zoom = fit width
@@ -144,8 +213,8 @@ SessionData [
 				ShowToc = false
 			]
 		]
-		TabIndex = 2
-		WindowState = 2
+		TabIndex = 3
+		WindowState = 3
 		WindowPos = 662 0 1236 1600
 		SidebarDx = 0
 	]

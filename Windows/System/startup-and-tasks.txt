@@ -1,4 +1,4 @@
-﻿=== Startup Folder Shortcuts ===
+=== Startup Folder Shortcuts ===
 Personal AutoHotkeys.lnk -> C:\Program Files\AutoHotkey\v2\AutoHotkey64_UIA.exe "D:\Scripts\AutoHotkey\Combined_shortcuts.ahk"
 Send to OneNote.lnk -> C:\Program Files\Microsoft Office\root\Office16\ONENOTEM.EXE /tsr
 WinXCorners.exe - Shortcut.lnk -> D:\Software\Portable\WinXCorners.exe 
