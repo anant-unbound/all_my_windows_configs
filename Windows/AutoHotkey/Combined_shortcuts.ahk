@@ -5,6 +5,9 @@
 LastActiveWindowByDesktop := Map()
 DesktopTransitionDepth := 0
 
+; Relaunch under AutoHotkey64_UIA.exe if started without UIAccess (e.g. double-clicked in Explorer)
+EnsureUIAccess()
+
 ; Automatically register this script to run when Windows starts
 EnsureStartupShortcut()
 
@@ -15,6 +18,9 @@ SetTimer(WatchNotepadWindows, 500)
 
 ; Remember the active app on every virtual desktop
 SetTimer(RememberActiveWindow, 200)
+
+; Initialize SumatraPDF CDisplayEx-style magnifying lens
+SumatraLens.Init()
 
 
 ; ============================================================
@@ -41,14 +47,14 @@ $#Enter::OpenAlacritty()
 
 ; Guard against closing/maximizing the Desktop or Taskbar
 #HotIf IsUsableAppWindow(WinExist("A"))
-; Alt + Shift + Q closes the active window
-!+q::WinClose("A")
+; Alt + Shift + Q closes the active window (falls back to Alt+F4 if UIPI blocks WM_CLOSE)
+!+q::CloseActiveWindow()
 
 ; Alt + Shift + A toggles fullscreen
 !+a::Send("{F11}")
 
-; Alt + Shift + M toggles maximize / restore on the active window
-!+m::(WinGetMinMax("A") = 1) ? WinRestore("A") : WinMaximize("A")
+; Alt + Shift + M toggles maximize / restore on the active window (falls back to Win+Up/Down if UIPI blocks WM_SYSCOMMAND)
+!+m::ToggleMaximizeActiveWindow()
 #HotIf
 
 ; Middle mouse button pastes (terminals use Ctrl+Shift+V)
@@ -116,16 +122,49 @@ Loop 10 {
 ; STARTUP REGISTRATION
 ; ============================================================
 
+GetPreferredAhkExe() {
+    if A_IsCompiled
+        return A_ScriptFullPath
+    SplitPath(A_AhkPath, , &ahkDir)
+    uiaPath := ahkDir "\AutoHotkey64_UIA.exe"
+    return FileExist(uiaPath) ? uiaPath : A_AhkPath
+}
+
+HasUIAccess() {
+    hToken := 0
+    if !DllCall("Advapi32\OpenProcessToken", "Ptr", DllCall("Kernel32\GetCurrentProcess", "Ptr"), "UInt", 0x0008, "Ptr*", &hToken, "Int")
+        return false
+    uia := 0
+    retLen := 0
+    ok := DllCall("Advapi32\GetTokenInformation", "Ptr", hToken, "Int", 26, "UInt*", &uia, "UInt", 4, "UInt*", &retLen, "Int")
+    DllCall("Kernel32\CloseHandle", "Ptr", hToken)
+    return ok && (uia != 0)
+}
+
+EnsureUIAccess() {
+    if A_IsCompiled || HasUIAccess()
+        return
+
+    for arg in A_Args {
+        if (arg = "/no-uia")
+            return
+    }
+
+    uiaPath := GetPreferredAhkExe()
+    if (uiaPath = A_AhkPath || !FileExist(uiaPath))
+        return
+
+    try {
+        Run(Chr(34) uiaPath Chr(34) " " Chr(34) A_ScriptFullPath Chr(34) " /no-uia", A_ScriptDir)
+        ExitApp()
+    }
+}
+
 EnsureStartupShortcut() {
     shortcutPath := A_Startup "\Personal AutoHotkeys.lnk"
 
-    if A_IsCompiled {
-        target := A_ScriptFullPath
-        arguments := ""
-    } else {
-        target := A_AhkPath
-        arguments := Chr(34) A_ScriptFullPath Chr(34)
-    }
+    target := GetPreferredAhkExe()
+    arguments := A_IsCompiled ? "" : (Chr(34) A_ScriptFullPath Chr(34))
 
     ; Keep an existing correct shortcut, but repair missing/stale shortcuts.
     try {
@@ -157,6 +196,7 @@ EnsureStartupShortcut() {
 
 WatchNotepadWindows(*) {
     static seenWindows := Map()
+    static retryCounts := Map()
     closedWindows := []
 
     for hwnd in seenWindows {
@@ -167,13 +207,32 @@ WatchNotepadWindows(*) {
     for hwnd in closedWindows
         seenWindows.Delete(hwnd)
 
+    staleRetries := []
+    for hwnd in retryCounts {
+        if !WinExist("ahk_id " hwnd)
+            staleRetries.Push(hwnd)
+    }
+
+    for hwnd in staleRetries
+        retryCounts.Delete(hwnd)
+
     for hwnd in WinGetList("ahk_exe notepad.exe") {
         if !seenWindows.Has(hwnd) {
             try {
                 WinMaximize("ahk_id " hwnd)
                 seenWindows[hwnd] := true
+                if retryCounts.Has(hwnd)
+                    retryCounts.Delete(hwnd)
             } catch {
-                ; Try again on the next timer check
+                attempts := retryCounts.Get(hwnd, 0) + 1
+                ; Stop retrying immediately on ERROR_ACCESS_DENIED (5, e.g. elevated Notepad) or after 5 tries.
+                if (A_LastError = 5 || attempts >= 5) {
+                    seenWindows[hwnd] := true
+                    if retryCounts.Has(hwnd)
+                        retryCounts.Delete(hwnd)
+                } else {
+                    retryCounts[hwnd] := attempts
+                }
             }
         }
     }
@@ -883,6 +942,39 @@ UriEncode(text) {
 ; HELPER FUNCTIONS
 ; ============================================================
 
+CloseActiveWindow() {
+    hwnd := WinExist("A")
+    if !IsUsableAppWindow(hwnd)
+        return
+
+    ; Post WM_CLOSE directly. If UIPI blocks it against a higher-integrity
+    ; (Administrator) window, PostMessageW returns 0 with ERROR_ACCESS_DENIED (5),
+    ; in which case Alt+F4 goes through the input stream (allowed by UIAccess).
+    if !DllCall("User32\PostMessageW", "Ptr", hwnd, "UInt", 0x0010, "Ptr", 0, "Ptr", 0, "Int") {
+        if (A_LastError = 5)
+            Send("!{F4}")
+    }
+}
+
+ToggleMaximizeActiveWindow() {
+    hwnd := WinExist("A")
+    if !IsUsableAppWindow(hwnd)
+        return
+
+    try isMax := (WinGetMinMax("ahk_id " hwnd) = 1)
+    catch
+        return
+
+    ; WM_SYSCOMMAND (0x0112): SC_RESTORE (0xF120) or SC_MAXIMIZE (0xF030).
+    ; If UIPI blocks it against a higher-integrity (Administrator) window,
+    ; fall back to Win+Down / Win+Up through the input stream (allowed by UIAccess).
+    cmd := isMax ? 0xF120 : 0xF030
+    if !DllCall("User32\PostMessageW", "Ptr", hwnd, "UInt", 0x0112, "Ptr", cmd, "Ptr", 0, "Int") {
+        if (A_LastError = 5)
+            Send(isMax ? "#{Down}" : "#{Up}")
+    }
+}
+
 WaitForKeys(keys*) {
     for key in keys
         KeyWait(key)
@@ -1020,6 +1112,424 @@ CenterSumatraCanvas(cHwnd) {
         } else {
             cmd := (diff > 0) ? SB_LINERIGHT : SB_LINELEFT
             DllCall("User32\SendMessageW", "Ptr", cHwnd, "UInt", WM_HSCROLL, "Ptr", cmd, "Ptr", 0)
+        }
+    }
+}
+
+
+; ============================================================
+; SUMATRAPDF MAGNIFYING LENS (CDisplayEx-style)
+; Uses Windows Magnification API (GPU/DWM accelerated) with
+; isolated Per-Monitor DPI v2 context so nothing else in this
+; script is affected.
+; ============================================================
+
+class SumatraLens {
+    ; --- USER CONFIGURATION ---
+    static LensHotkey          := "CapsLock"       ; Ideal for 2-button mouse (or "x", "`", "Space", "F1", "XButton1")
+    static LensMode            := "Hold"           ; "Hold" (release hides) or "Toggle" (press to open/close)
+    static DefaultZoom         := 2.0              ; Starting magnification (2.0 = 200%)
+    static MinZoom             := 1.25
+    static MaxZoom             := 6.0
+    static ZoomStep            := 0.25             ; Zoom change per scroll notch
+    static LensWidth           := 520              ; Width at 100% DPI (auto-scales on HiDPI displays)
+    static LensHeight          := 340              ; Height at 100% DPI (auto-scales on HiDPI displays)
+    static MinLensWidth        := 180
+    static MaxLensWidth        := 1400
+    static MinLensHeight       := 120
+    static MaxLensHeight       := 1000
+    static SizeStep            := 40               ; Width change per scroll notch (height scales proportionally)
+    static BorderThickness     := 0                ; 0 = completely borderless, 1-3 = subtle outline
+    static BorderColor         := 0x202020         ; RGB hex color used only when BorderThickness > 0
+    static ShowMagnifiedCursor := false            ; false = avoids giant/double cursor over speech bubbles
+    static ZoomWheelMod        := ""               ; Plain Wheel zooms lens (set "+" or "^" if plain Wheel should scroll pages)
+    static SizeWheelMod        := "+"              ; Shift+Wheel resizes lens
+    static PageScrollWheelMod  := "!"              ; Alt+Wheel scrolls SumatraPDF while lens stays open
+    static TargetExe           := "SumatraPDF.exe"
+    static UpdateIntervalMs    := 8                ; ~120 Hz tracking check (0% CPU when mouse is still)
+
+    ; --- WIN32 CONSTANTS ---
+    static WS_CHILD                 := 0x40000000
+    static WS_VISIBLE               := 0x10000000
+    static MS_SHOWMAGNIFIEDCURSOR   := 0x0001
+    static LWA_ALPHA                := 0x00000002
+    static MW_FILTERMODE_EXCLUDE    := 0
+    static HWND_TOPMOST             := -1
+    static SW_HIDE                  := 0
+    static SW_SHOWNA                := 8
+    static SWP_NOSIZE               := 0x0001
+    static SWP_NOZORDER             := 0x0004
+    static SWP_NOACTIVATE           := 0x0010
+    static MONITOR_DEFAULTTONEAREST := 2
+    static MDT_EFFECTIVE_DPI        := 0
+
+    ; --- RUNTIME STATE ---
+    static hMagDll        := 0
+    static magInitialized := false
+    static lensGui        := ""
+    static hwndHost       := 0
+    static hwndMag        := 0
+    static lensActive     := false
+    static currentZoom    := 2.0
+    static baseW          := 520
+    static baseH          := 340
+    static aspectRatio    := 340 / 520
+    static baseKey        := ""
+    static updateTimer    := ""
+
+    static ptBuf          := 0
+    static srcRectBuf     := 0
+    static transformBuf   := 0
+    static dpiXBuf        := 0
+    static dpiYBuf        := 0
+
+    static lastMX         := -999999
+    static lastMY         := -999999
+    static lastZoom       := 0.0
+    static lastScaledW    := 0
+    static lastScaledH    := 0
+    static lastBorder     := -1
+    static lastDpi        := 0
+
+    static Init() {
+        this.currentZoom  := this.DefaultZoom
+        this.baseW        := this.LensWidth
+        this.baseH        := this.LensHeight
+        this.aspectRatio  := this.LensHeight / this.LensWidth
+        this.baseKey      := RegExReplace(this.LensHotkey, "^[~*$+^!<>#]+")
+        this.updateTimer  := ObjBindMethod(this, "UpdateLens")
+
+        this.ptBuf        := Buffer(8, 0)
+        this.srcRectBuf   := Buffer(16, 0)
+        this.transformBuf := Buffer(36, 0)
+        this.dpiXBuf      := Buffer(4, 0)
+        this.dpiYBuf      := Buffer(4, 0)
+
+        prevDpiCtx := this.EnterPMv2()
+        try {
+            this.hMagDll := DllCall("kernel32\LoadLibraryW", "Str", "Magnification.dll", "Ptr")
+            if (!this.hMagDll) {
+                throw Error("Failed to load Magnification.dll.")
+            }
+
+            if (!DllCall("Magnification\MagInitialize", "Int")) {
+                throw Error("MagInitialize() failed. Windows WDDM graphics support is required.")
+            }
+            this.magInitialized := true
+
+            ; WS_EX_NOACTIVATE (0x08000000) | WS_EX_LAYERED (0x00080000) | WS_EX_TRANSPARENT (0x00000020)
+            this.lensGui := Gui("-Caption +ToolWindow +AlwaysOnTop -DPIScale +E0x08080020", "SumatraLensHost")
+            this.lensGui.BackColor := Format("{:06X}", this.BorderColor)
+            this.hwndHost := this.lensGui.Hwnd
+
+            if (!DllCall("user32\SetLayeredWindowAttributes", "Ptr", this.hwndHost, "UInt", 0, "UChar", 255, "UInt", this.LWA_ALPHA, "Int")) {
+                throw Error("SetLayeredWindowAttributes() failed.")
+            }
+
+            magStyle := this.WS_CHILD | this.WS_VISIBLE | (this.ShowMagnifiedCursor ? this.MS_SHOWMAGNIFIEDCURSOR : 0)
+            hInst := DllCall("kernel32\GetModuleHandleW", "Ptr", 0, "Ptr")
+            this.hwndMag := DllCall("user32\CreateWindowExW"
+                , "UInt", 0
+                , "Str", "Magnifier"
+                , "Str", "SumatraLensMag"
+                , "UInt", magStyle
+                , "Int", 0, "Int", 0, "Int", this.LensWidth, "Int", this.LensHeight
+                , "Ptr", this.hwndHost
+                , "Ptr", 0
+                , "Ptr", hInst
+                , "Ptr", 0
+                , "Ptr")
+
+            if (!this.hwndMag) {
+                throw Error("Failed to create the Magnifier child control.")
+            }
+
+            ; Explicitly exclude host window (including optional border) to prevent hall-of-mirrors
+            hostExcludeBuf := Buffer(A_PtrSize, 0)
+            NumPut("Ptr", this.hwndHost, hostExcludeBuf, 0)
+            DllCall("Magnification\MagSetWindowFilterList"
+                , "Ptr", this.hwndMag
+                , "UInt", this.MW_FILTERMODE_EXCLUDE
+                , "Int", 1
+                , "Ptr", hostExcludeBuf
+                , "Int")
+        } catch as err {
+            this.Cleanup()
+            MsgBox("SumatraPDF Magnifier disabled:`n`n" err.Message, "Combined_shortcuts.ahk", "Icon!")
+            return false
+        } finally {
+            this.RestoreDpiContext(prevDpiCtx)
+        }
+
+        OnExit((*) => this.Cleanup())
+
+        ; Trigger hotkey: active ONLY while SumatraPDF is focused
+        HotIfWinActive("ahk_exe " this.TargetExe)
+        Hotkey(this.LensHotkey, (*) => this.OnTriggerDown())
+        HotIf()
+
+        ; Release handler for Hold mode (fires even if focus briefly leaves SumatraPDF)
+        if (StrLower(this.LensMode) = "hold") {
+            HotIf((*) => this.lensActive)
+            Hotkey("*" this.baseKey " up", (*) => this.OnTriggerUp())
+            HotIf()
+        }
+
+        ; Active-lens wheel & Escape controls
+        HotIf((*) => this.lensActive)
+        Hotkey(this.ZoomWheelMod "WheelUp",   (*) => this.AdjustZoom(this.ZoomStep))
+        Hotkey(this.ZoomWheelMod "WheelDown", (*) => this.AdjustZoom(-this.ZoomStep))
+        Hotkey(this.SizeWheelMod "WheelUp",   (*) => this.AdjustSize(this.SizeStep))
+        Hotkey(this.SizeWheelMod "WheelDown", (*) => this.AdjustSize(-this.SizeStep))
+        if (StrLower(this.LensMode) = "toggle") {
+            Hotkey("Escape", (*) => this.HideLens())
+        }
+        if (this.ZoomWheelMod = "" && this.PageScrollWheelMod != "") {
+            Hotkey(this.PageScrollWheelMod "WheelUp",   (*) => Send("{WheelUp}"))
+            Hotkey(this.PageScrollWheelMod "WheelDown", (*) => Send("{WheelDown}"))
+        }
+        HotIf()
+        return true
+    }
+
+    static OnTriggerDown() {
+        if (StrLower(this.LensMode) = "hold") {
+            if (!this.lensActive) {
+                this.ShowLens()
+            }
+        } else {
+            if (this.lensActive) {
+                this.HideLens()
+            } else {
+                this.ShowLens()
+            }
+        }
+    }
+
+    static OnTriggerUp() {
+        if (StrLower(this.LensMode) = "hold" && this.lensActive) {
+            this.HideLens()
+        }
+    }
+
+    static AdjustZoom(delta) {
+        newZoom := Max(this.MinZoom, Min(this.MaxZoom, Round((this.currentZoom + delta) * 100) / 100))
+        if (newZoom != this.currentZoom) {
+            this.currentZoom := newZoom
+            this.UpdateLens(false)
+        }
+    }
+
+    static AdjustSize(widthDelta) {
+        newW := Max(this.MinLensWidth, Min(this.MaxLensWidth, Round(this.baseW + widthDelta)))
+        newH := Max(this.MinLensHeight, Min(this.MaxLensHeight, Round(newW * this.aspectRatio)))
+        if (newW != this.baseW || newH != this.baseH) {
+            this.baseW := newW
+            this.baseH := newH
+            this.UpdateLens(false)
+        }
+    }
+
+    static ShowLens() {
+        if (!WinActive("ahk_exe " this.TargetExe)) {
+            return
+        }
+
+        this.lensActive  := true
+        this.lastMX      := -999999
+        this.lastMY      := -999999
+        this.lastZoom    := 0.0
+        this.lastScaledW := 0
+        this.lastScaledH := 0
+        this.lastBorder  := -1
+        this.lastDpi     := 0
+
+        ; Populate the first frame BEFORE revealing to prevent stale flash
+        this.UpdateLens(true)
+        DllCall("user32\ShowWindow", "Ptr", this.hwndHost, "Int", this.SW_SHOWNA)
+        SetTimer(this.updateTimer, this.UpdateIntervalMs)
+    }
+
+    static HideLens() {
+        if (!this.lensActive) {
+            return
+        }
+        this.lensActive := false
+        SetTimer(this.updateTimer, 0)
+        if (this.hwndHost) {
+            DllCall("user32\ShowWindow", "Ptr", this.hwndHost, "Int", this.SW_HIDE)
+        }
+    }
+
+    static UpdateLens(forceTopmost := false) {
+        if (!this.lensActive) {
+            SetTimer(this.updateTimer, 0)
+            return
+        }
+
+        if (!WinActive("ahk_exe " this.TargetExe)) {
+            this.HideLens()
+            return
+        }
+
+        if (StrLower(this.LensMode) = "hold" && !GetKeyState(this.baseKey, "P")) {
+            this.HideLens()
+            return
+        }
+
+        prevDpiCtx := this.EnterPMv2()
+        try {
+            if (!DllCall("user32\GetCursorPos", "Ptr", this.ptBuf, "Int")) {
+                return
+            }
+            mx := NumGet(this.ptBuf, 0, "Int")
+            my := NumGet(this.ptBuf, 4, "Int")
+
+            dpi := this.GetMonitorDpiAtPoint(this.ptBuf)
+            dpiScale := dpi / 96.0
+            scaledW := Round(this.baseW * dpiScale)
+            scaledH := Round(this.baseH * dpiScale)
+            scaledBorder := (this.BorderThickness > 0) ? Max(1, Round(this.BorderThickness * dpiScale)) : 0
+
+            if (!forceTopmost
+                && mx = this.lastMX && my = this.lastMY
+                && this.currentZoom = this.lastZoom
+                && scaledW = this.lastScaledW && scaledH = this.lastScaledH
+                && scaledBorder = this.lastBorder
+                && dpi = this.lastDpi) {
+                return
+            }
+
+            innerW := Max(2, scaledW - scaledBorder * 2)
+            innerH := Max(2, scaledH - scaledBorder * 2)
+            sizeChanged := (scaledW != this.lastScaledW || scaledH != this.lastScaledH || scaledBorder != this.lastBorder)
+            zoomChanged := (this.currentZoom != this.lastZoom)
+
+            lensX := Round(mx - scaledW / 2)
+            lensY := Round(my - scaledH / 2)
+
+            if (forceTopmost || sizeChanged) {
+                DllCall("user32\SetWindowPos"
+                    , "Ptr", this.hwndHost
+                    , "Ptr", this.HWND_TOPMOST
+                    , "Int", lensX, "Int", lensY
+                    , "Int", scaledW, "Int", scaledH
+                    , "UInt", this.SWP_NOACTIVATE)
+            } else {
+                DllCall("user32\SetWindowPos"
+                    , "Ptr", this.hwndHost
+                    , "Ptr", 0
+                    , "Int", lensX, "Int", lensY
+                    , "Int", 0, "Int", 0
+                    , "UInt", this.SWP_NOACTIVATE | this.SWP_NOZORDER | this.SWP_NOSIZE)
+            }
+
+            if (sizeChanged) {
+                DllCall("user32\SetWindowPos"
+                    , "Ptr", this.hwndMag
+                    , "Ptr", 0
+                    , "Int", scaledBorder, "Int", scaledBorder
+                    , "Int", innerW, "Int", innerH
+                    , "UInt", this.SWP_NOACTIVATE | this.SWP_NOZORDER)
+            }
+
+            if (zoomChanged) {
+                this.SetMagTransform(this.currentZoom)
+            }
+
+            srcW := Max(1, Round(innerW / this.currentZoom))
+            srcH := Max(1, Round(innerH / this.currentZoom))
+            srcLeft := Round(mx - srcW / 2)
+            srcTop  := Round(my - srcH / 2)
+            this.SetMagSource(srcLeft, srcTop, srcLeft + srcW, srcTop + srcH)
+
+            this.lastMX      := mx
+            this.lastMY      := my
+            this.lastZoom    := this.currentZoom
+            this.lastScaledW := scaledW
+            this.lastScaledH := scaledH
+            this.lastBorder  := scaledBorder
+            this.lastDpi     := dpi
+        } finally {
+            this.RestoreDpiContext(prevDpiCtx)
+        }
+    }
+
+    static SetMagTransform(zoom) {
+        NumPut("Float", zoom, this.transformBuf, 0)
+        NumPut("Float", 0.0,  this.transformBuf, 4)
+        NumPut("Float", 0.0,  this.transformBuf, 8)
+        NumPut("Float", 0.0,  this.transformBuf, 12)
+        NumPut("Float", zoom, this.transformBuf, 16)
+        NumPut("Float", 0.0,  this.transformBuf, 20)
+        NumPut("Float", 0.0,  this.transformBuf, 24)
+        NumPut("Float", 0.0,  this.transformBuf, 28)
+        NumPut("Float", 1.0,  this.transformBuf, 32)
+        return DllCall("Magnification\MagSetWindowTransform", "Ptr", this.hwndMag, "Ptr", this.transformBuf, "Int")
+    }
+
+    static SetMagSource(left, top, right, bottom) {
+        if (A_PtrSize = 8) {
+            NumPut("Int", left,   this.srcRectBuf, 0)
+            NumPut("Int", top,    this.srcRectBuf, 4)
+            NumPut("Int", right,  this.srcRectBuf, 8)
+            NumPut("Int", bottom, this.srcRectBuf, 12)
+            return DllCall("Magnification\MagSetWindowSource", "Ptr", this.hwndMag, "Ptr", this.srcRectBuf, "Int")
+        }
+        return DllCall("Magnification\MagSetWindowSource"
+            , "Ptr", this.hwndMag
+            , "Int", left, "Int", top, "Int", right, "Int", bottom
+            , "Int")
+    }
+
+    static GetMonitorDpiAtPoint(pointBuffer) {
+        packedPt := NumGet(pointBuffer, 0, "Int64")
+        hMon := DllCall("user32\MonitorFromPoint", "Int64", packedPt, "UInt", this.MONITOR_DEFAULTTONEAREST, "Ptr")
+        if (hMon) {
+            hr := DllCall("Shcore\GetDpiForMonitor", "Ptr", hMon, "Int", this.MDT_EFFECTIVE_DPI, "Ptr", this.dpiXBuf, "Ptr", this.dpiYBuf, "Int")
+            if (hr = 0) {
+                return NumGet(this.dpiXBuf, 0, "UInt")
+            }
+        }
+        return A_ScreenDPI
+    }
+
+    static EnterPMv2() {
+        try {
+            return DllCall("user32\SetThreadDpiAwarenessContext", "Ptr", -4, "Ptr")
+        }
+        return 0
+    }
+
+    static RestoreDpiContext(prevCtx) {
+        if (prevCtx) {
+            try {
+                DllCall("user32\SetThreadDpiAwarenessContext", "Ptr", prevCtx, "Ptr")
+            }
+        }
+    }
+
+    static Cleanup() {
+        if (this.updateTimer) {
+            SetTimer(this.updateTimer, 0)
+        }
+        this.lensActive := false
+        if (this.hwndMag) {
+            DllCall("user32\DestroyWindow", "Ptr", this.hwndMag)
+            this.hwndMag := 0
+        }
+        if (IsObject(this.lensGui)) {
+            try this.lensGui.Destroy()
+            this.lensGui := ""
+            this.hwndHost := 0
+        }
+        if (this.magInitialized) {
+            DllCall("Magnification\MagUninitialize", "Int")
+            this.magInitialized := false
+        }
+        if (this.hMagDll) {
+            DllCall("kernel32\FreeLibrary", "Ptr", this.hMagDll)
+            this.hMagDll := 0
         }
     }
 }
